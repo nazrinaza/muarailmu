@@ -1,0 +1,66 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@source '../views/**/*.blade.php';
+
+/* inline: utiliti merujuk terus kepada token peranan */
+@theme inline {
+    --color-bg: var(--c-bg);
+    --color-surface: var(--c-surface);
+    --color-brand: var(--c-surface-brand);
+    --color-deep: var(--c-surface-deep);
+    --color-ink: var(--c-text);
+    --color-muted: var(--c-text-muted);
+    --color-heading: var(--c-heading);
+    --color-heading-on-brand: var(--c-heading-on-brand);
+    --color-link: var(--c-link);
+    --color-action: var(--c-action);
+    --color-action-hover: var(--c-action-hover);
+    --color-on-action: var(--c-on-action);
+    --color-divider: var(--c-divider);
+    --color-input: var(--c-input-border);
+    --color-success: var(--c-success);
+    --color-warning: var(--c-warning);
+    --color-danger: var(--c-danger);
+
+    --font-heading: var(--f-heading);
+    --font-body: var(--f-body);
+    --font-arabic: var(--f-arabic);
+
+    --radius-control: var(--r-control);
+    --radius-card: var(--r-card);
+}
+
+@layer base {
+    body { @apply bg-bg text-ink font-body; font-size: var(--t-body); line-height: 1.65; }
+    h1, h2, h3 { @apply font-heading text-heading; font-weight: 500; text-wrap: balance; }
+    :focus-visible { outline: 3px solid var(--c-focus); outline-offset: 3px; }
+    .on-brand :focus-visible { outline-color: var(--c-focus-on-brand); }
+}
+
+@layer components {
+    .wrap { @apply mx-auto w-full px-5 sm:px-8; max-width: var(--w-page); }
+    .prose-shop { max-width: var(--w-article); }
+    .prose-shop h2 { @apply mt-10 mb-3 text-2xl; }
+    .prose-shop p, .prose-shop ul { @apply mb-4; }
+    .prose-shop ul { @apply list-disc pl-5; }
+    .prose-shop p a, .prose-shop li a, .link { @apply text-link underline underline-offset-4; }
+    .article { @apply font-heading; font-size: 1.125rem; line-height: 1.75; }
+    .article > * + * { margin-top: 1.25em; }
+    .article h2 { @apply mt-10 text-2xl; }
+    .article h3 { @apply mt-8 text-xl; }
+    .article ul { @apply list-disc pl-6; }
+    .article ol { @apply list-decimal pl-6; }
+    .article a { @apply text-link underline underline-offset-4; }
+    .article blockquote { @apply border-l-2 border-divider pl-5; }
+    .article figcaption { @apply mt-3 font-body text-base text-muted; }
+    .article .dalil { @apply rounded-card border border-divider bg-surface p-6; }
+    .article .dalil [lang='ar'] { @apply font-arabic; font-size: 1.6875rem; line-height: 2.1; }
+    .article .dalil blockquote { @apply mt-4 border-0 pl-0; }
+    .input { @apply block min-h-11 w-full rounded-control border border-input bg-surface px-3 py-2; }
+    .input[aria-invalid='true'] { @apply border-2 border-danger; }
+}
+
+@media print {
+    .no-print { display: none !important; }
+}

@@ -1,0 +1,65 @@
+/* Muara Ilmu: design tokens. Sumber tunggal warna, font dan jarak.
+   Komponen guna token peranan (--c-*), bukan warna asas (--mi-*). */
+:root {
+  /* Warna asas. Empat yang pertama diukur terus dari Logo.jpeg */
+  --mi-muara: #1F374F;
+  --mi-pena: #C8A241;
+  --mi-bulu: #E9D7AF;
+  --mi-cahaya: #F7E7B6;
+  --mi-malam: #12243A;
+  --mi-emas-tua: #7D5F1A;
+  --mi-kertas: #FAF6EE;
+  --mi-putih: #FFFFFF;
+  --mi-dakwat: #1C2733;
+  --mi-kelabu: #56616E;
+
+  /* Peranan */
+  --c-bg: var(--mi-kertas);
+  --c-surface: var(--mi-putih);
+  --c-surface-brand: var(--mi-muara);
+  --c-surface-deep: var(--mi-malam);
+  --c-text: var(--mi-dakwat);
+  --c-text-muted: var(--mi-kelabu);
+  --c-text-on-brand: var(--mi-putih);
+  --c-heading: var(--mi-muara);
+  --c-heading-on-brand: var(--mi-bulu);
+  --c-link: var(--mi-emas-tua);
+  --c-action: var(--mi-pena);
+  --c-action-hover: #D8B75C;
+  --c-on-action: var(--mi-malam);
+  --c-divider: #E4DBC9;      /* hiasan sahaja */
+  --c-input-border: #8A8069; /* sempadan input, 3:1 ke atas */
+  --c-focus: var(--mi-muara);
+  --c-focus-on-brand: var(--mi-cahaya);
+
+  /* Status */
+  --c-success: #256B4A;
+  --c-warning: #8A5A00;
+  --c-danger: #A8322A;
+  --c-info: #2B5F8A;
+
+  /* Tipografi */
+  --f-heading: "Literata", Georgia, serif;
+  --f-body: "Hanken Grotesk", system-ui, sans-serif;
+  --f-arabic: "Amiri", "Scheherazade New", serif;
+  --t-display: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+  --t-h2: clamp(1.625rem, 1.3rem + 1.2vw, 2.25rem);
+  --t-h3: 1.25rem;
+  --t-body: 1.0625rem;
+  --t-small: 0.875rem;
+
+  /* Jarak, bucu, lebar */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
+  --s-6: 24px; --s-8: 32px; --s-12: 48px; --s-16: 64px; --s-24: 96px;
+  --r-control: 8px;
+  --r-card: 12px;
+  --w-page: 1200px;
+  --w-article: 68ch;
+}
+
+[lang="ar"] {
+  font-family: var(--f-arabic);
+  font-size: 1.5em;
+  line-height: 2;
+  direction: rtl;
+}

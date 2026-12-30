@@ -1,0 +1,15 @@
+# Bahan kerja dalaman
+/reference/
+
+# Pakej dibina semula dengan website/bin/pakej.sh
+/dist/
+
+.env
+.env.*
+!.env.example
+!.env.staging.example
+*.sqlite
+*.sqlite-*
+*.log
+.DS_Store
+/.claude/settings.local.json

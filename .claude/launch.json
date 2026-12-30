@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"muara-ilmu","runtimeExecutable":"php","runtimeArgs":["website/artisan","serve","--port=8000"],"port":8000}]}
