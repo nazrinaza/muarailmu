@@ -89,9 +89,9 @@ class Registration extends Model implements Payable
         return $this->event->starts_at->subHours(24);
     }
 
-    public function publicUrl(): string
+    public function publicUrl(bool $unfinished = false): string
     {
-        return URL::signedRoute('registrations.show', $this);
+        return URL::signedRoute('registrations.show', ['registration' => $this] + ($unfinished ? ['bayaran' => 'belum'] : []));
     }
 
     public function hasReceipt(): bool

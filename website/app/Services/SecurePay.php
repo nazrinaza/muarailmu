@@ -56,8 +56,8 @@ final class SecurePay
         return $fields + [
             'token' => $this->token,
             'checksum' => $checksum,
-            'cancel_url' => $payable->publicUrl(),
-            'timeout_url' => $payable->publicUrl(),
+            'cancel_url' => $payable->publicUrl(unfinished: true),
+            'timeout_url' => $payable->publicUrl(unfinished: true),
         ];
     }
 

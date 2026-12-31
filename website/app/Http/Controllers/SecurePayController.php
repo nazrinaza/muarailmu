@@ -44,7 +44,9 @@ final class SecurePayController extends Controller
 
         $payable = ConfirmPayment::find((string) ($payload['order_number'] ?? ''));
 
-        if (($payload['payment_status'] ?? null) === 'true' && $payable->paid_at === null) {
+        $successful = ($payload['payment_status'] ?? null) === 'true';
+
+        if ($successful && $payable->paid_at === null) {
             try {
                 $check->handle($payable);
             } catch (Throwable $e) {
@@ -52,7 +54,7 @@ final class SecurePayController extends Controller
             }
         }
 
-        return redirect($payable->publicUrl(), 303);
+        return redirect($payable->publicUrl(unfinished: ! $successful), 303);
     }
 
     /**

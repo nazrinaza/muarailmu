@@ -71,9 +71,9 @@ class Order extends Model implements Payable
         return $this->status === OrderStatus::MenungguBayaran && $this->expires_at->isFuture();
     }
 
-    public function publicUrl(): string
+    public function publicUrl(bool $unfinished = false): string
     {
-        return URL::signedRoute('orders.show', $this);
+        return URL::signedRoute('orders.show', ['order' => $this] + ($unfinished ? ['bayaran' => 'belum'] : []));
     }
 
     public function hasReceipt(): bool

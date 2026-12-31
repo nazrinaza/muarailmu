@@ -262,6 +262,25 @@ class ShopTest extends TestCase
         $this->get("/pesanan/{$order->number}")->assertForbidden();
     }
 
+    public function test_cancelled_payment_invites_the_buyer_to_pay_again(): void
+    {
+        $order = $this->order();
+        $fields = app(SecurePay::class)->paymentFields($order);
+        $payload = ['order_number' => $order->number, 'payment_status' => 'false'];
+        $returned = $this->post('/securepay/return', $payload + ['checksum' => app(SecurePay::class)->signCallback($payload)])->headers->get('Location');
+
+        foreach ([$fields['cancel_url'], $fields['timeout_url'], $returned] as $url) {
+            $this->get($url)->assertOk()->assertSee('Bayaran belum selesai')->assertSee('Bayar sekarang')->assertDontSee('mengesahkan bayaran');
+        }
+
+        $this->assertState($order, OrderStatus::MenungguBayaran, 20, 2);
+        $this->get($order->publicUrl().'&bayaran=belum')->assertForbidden(); // tandatangan meliputi parameter ini
+
+        // Pautan yang sama selepas dibayar mesti menunjukkan resit, bukan mengajak membayar lagi
+        $this->notify($order);
+        $this->get($fields['cancel_url'])->assertSee('bayaran diterima')->assertDontSee('Bayar sekarang');
+    }
+
     public function test_every_status_page_renders(): void
     {
         $order = $this->order();

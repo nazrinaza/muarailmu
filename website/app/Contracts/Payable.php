@@ -21,7 +21,8 @@ interface Payable
 
     public function canBePaid(): bool;
 
-    public function publicUrl(): string;
+    /** $unfinished: pembeli kembali tanpa menyelesaikan bayaran. Mengubah ayat sahaja, bukan status. */
+    public function publicUrl(bool $unfinished = false): string;
 
     /** Bayaran sah dan belum dipulangkan atau disemak. */
     public function hasReceipt(): bool;

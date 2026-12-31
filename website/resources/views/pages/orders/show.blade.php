@@ -1,8 +1,12 @@
 @php
     use App\Enums\OrderStatus as S;
     $pending = $order->status === S::MenungguBayaran;
+    // Kembali daripada Cancel, tamat masa atau bayaran ditolak. Kod 99 juga sampai ke sini, jadi jangan kata "gagal".
+    $unfinished = $order->canBePaid() && request()->query('bayaran') === 'belum';
     [$heading, $message] = match ($order->status) {
-        S::MenungguBayaran => ['Kami sedang mengesahkan bayaran anda', 'Jika anda sudah membayar, pengesahan biasanya mengambil masa beberapa saat. Jangan bayar sekali lagi sebelum menyemak akaun bank anda.'],
+        S::MenungguBayaran => $unfinished
+            ? ['Bayaran belum selesai', 'Kami belum menerima bayaran untuk pesanan ini. Kitab ditahan untuk anda sehingga '.$order->expires_at->translatedFormat('g.i A').'. Jika wang sudah ditolak daripada akaun bank anda, jangan bayar lagi dan hubungi kami.']
+            : ['Kami sedang mengesahkan bayaran anda', 'Jika anda sudah membayar, pengesahan biasanya mengambil masa beberapa saat. Jangan bayar sekali lagi sebelum menyemak akaun bank anda.'],
         S::PerluSemakan => ['Bayaran diterima dan sedang disemak', 'Pasukan kami akan menyemak pesanan ini dan menghubungi anda.'],
         S::Dibayar, S::Diproses => ['Terima kasih, bayaran diterima', 'Kami sedang menyediakan kitab anda. Emel pengesahan dihantar ke '.$order->buyer_email.'.'],
         S::Dihantar => ['Kitab dalam perjalanan', $order->tracking_number ? "Penghantaran: {$order->courier}, nombor penjejakan {$order->tracking_number}." : 'Pesanan anda sudah dihantar.'],
@@ -18,7 +22,10 @@
         <h1 class="mt-1" style="font-size: var(--t-h2)">{{ $heading }}</h1>
         <p class="mt-3" role="status">{{ $message }}</p>
         <div class="no-print mt-6 flex flex-wrap gap-3">
-            @if ($pending)
+            @if ($unfinished)
+                <x-button :href="URL::signedRoute('orders.pay', $order)">Bayar sekarang</x-button>
+                <x-button :href="route('contact')" variant="outline">Hubungi kami</x-button>
+            @elseif ($pending)
                 <x-button :href="request()->fullUrl()">Semak lagi</x-button>
                 @if ($order->canBePaid())<x-button :href="URL::signedRoute('orders.pay', $order)" variant="outline">Belum bayar? Bayar sekarang</x-button>@endif
             @elseif ($order->hasReceipt())
