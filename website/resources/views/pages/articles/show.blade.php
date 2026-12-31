@@ -52,4 +52,5 @@
         <section class="border-t border-divider"><div class="wrap py-12"><h2 class="mb-6 text-2xl">Artikel lain</h2>
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">@foreach ($related as $other) <x-article-card :article="$other" /> @endforeach</div></div></section>
     @endif
+    <x-newsletter />
 </x-layout>

@@ -6,12 +6,14 @@ use App\Enums\OrderStatus;
 use App\Enums\RegistrationStatus;
 use App\Filament\Support\Ringgit;
 use App\Models\Contact;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 
 class ContactResource extends Resource
@@ -43,16 +45,24 @@ class ContactResource extends Resource
         return $table
             ->defaultSort('created_at', 'desc')
             ->columns([
-                TextColumn::make('name')->label('Nama')->searchable()->sortable(),
+                TextColumn::make('name')->label('Nama')->searchable()->sortable()->placeholder('Pelanggan buletin'),
                 TextColumn::make('email')->label('Emel')->searchable()->copyable(),
                 TextColumn::make('phone')->label('Telefon')->searchable()->copyable(),
                 TextColumn::make('paid_orders')->label('Pesanan dibayar')->counts(['orders as paid_orders' => fn ($query) => $query->whereIn('status', OrderStatus::paid())]),
                 TextColumn::make('spent')->label('Jumlah belian')->sum(['orders as spent' => fn ($query) => $query->whereIn('status', OrderStatus::paid())], 'total_sen')
                     ->formatStateUsing(fn ($state) => Ringgit::format((int) $state))->placeholder('RM0.00'),
                 TextColumn::make('programs')->label('Program')->counts(['registrations as programs' => fn ($query) => $query->where('status', RegistrationStatus::Disahkan)]),
-                TextColumn::make('marketing_consent_at')->label('Setuju makluman')->date('j M Y')->placeholder('Tidak'),
+                TextColumn::make('marketing_consent_at')->label('Buletin')->placeholder('Tidak')
+                    ->formatStateUsing(fn (Contact $record) => $record->isSubscribed() ? 'Sejak '.$record->marketing_consent_at->translatedFormat('j M Y') : 'Berhenti'),
             ])
-            ->recordActions([EditAction::make()]);
+            ->filters([Filter::make('subscribed')->label('Pelanggan buletin sahaja')->query(fn ($query) => $query->subscribed())])
+            ->recordActions([
+                Action::make('unsubscribe')->label('Hentikan buletin')->color('gray')->authorize('update')->requiresConfirmation()
+                    ->visible(fn (Contact $record) => $record->isSubscribed())
+                    ->modalDescription('Gunakan apabila pelanggan meminta berhenti. Hanya pelanggan sendiri boleh melanggan semula.')
+                    ->action(fn (Contact $record) => $record->unsubscribe()),
+                EditAction::make(),
+            ]);
     }
 
     public static function getPages(): array

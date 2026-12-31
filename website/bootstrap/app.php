@@ -14,7 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->append(StagingGate::class);
         $middleware->append(SecurityHeaders::class);
-        $middleware->preventRequestForgery(except: ['securepay/*', 'dev/*']);
+        // Gmail dan Yahoo menghantar POST berhenti langgan tanpa CSRF. Laluannya dilindungi tandatangan.
+        $middleware->preventRequestForgery(except: ['securepay/*', 'dev/*', 'buletin/berhenti/*']);
         $middleware->trimStrings(except: [$securePay]);
         $middleware->convertEmptyStringsToNull(except: [$securePay]);
     })

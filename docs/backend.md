@@ -1,8 +1,8 @@
 # Dokumentasi Backend Muara Ilmu
 
-Versi 1.2, 30 Disember 2026. Untuk pembangun. Keputusan produk ada dalam [website-spec.md](website-spec.md), dan paparan dalam [frontend.md](frontend.md).
+Versi 1.3, 1 Januari 2027. Untuk pembangun. Keputusan produk ada dalam [website-spec.md](website-spec.md), dan paparan dalam [frontend.md](frontend.md).
 
-Fasa 1 (kedai, checkout, bayaran, admin pesanan) dan Fasa 2 (program, pendaftaran, artikel) sudah dibina dalam [`website/`](../website/). Kod itu ialah rujukan muktamad; dokumen ini menerangkan sebabnya. Buletin, tag, nota, pertanyaan dan laporan masih rancangan untuk Fasa 3.
+Fasa 1 (kedai, checkout, bayaran, admin pesanan) dan Fasa 2 (program, pendaftaran, artikel) sudah dibina dalam [`website/`](../website/). Kod itu ialah rujukan muktamad; dokumen ini menerangkan sebabnya. Daripada Fasa 3, buletin sudah dibina. Tag, nota, pertanyaan dan laporan masih rancangan.
 
 ## 1. Teknologi
 
@@ -61,8 +61,11 @@ app/
 | POST | `/pendaftaran/{registration:number}/batal` | `registrations.cancel` | `signed`, CSRF |
 | GET | `/artikel/feed.xml`, `/sitemap.xml` | `articles.feed`, `sitemap` | |
 | GET | `/artikel`, `/artikel/{article:slug}` | `articles.index`, `articles.show` | Sudah terbit sahaja |
-| POST | `/hubungi`, `/buletin` | `enquiries.store`, `newsletter.store` | CSRF, had 5 seminit, honeypot |
-| GET | `/buletin/berhenti/{contact}` | `newsletter.unsubscribe` | `signed` |
+| POST | `/hubungi` (rancangan) | `enquiries.store` | CSRF, had 5 seminit, honeypot |
+| POST | `/buletin` | `newsletter.store` | CSRF, had 5 seminit, honeypot, satu emel pengesahan sejam bagi setiap alamat |
+| GET, POST | `/buletin/sahkan` | `newsletter.confirm` | Tandatangan 7 hari. Emel dalam pautan disulitkan |
+| GET, POST | `/buletin/berhenti/{contact}` | `newsletter.unsubscribe` | `signed`, tanpa CSRF (RFC 8058) |
+| GET | `/buletin/pratonton/{newsletter}` | `newsletter.preview` | Pemilik, Editor |
 | | `/admin` | Filament | Log masuk dan 2FA |
 
 ## 4. Pangkalan data
@@ -90,7 +93,9 @@ Semua jumlah wang ialah integer sen dengan akhiran `_sen`. Masa disimpan dan dip
 | `events` | `title`, `slug` unik, `type`, `description`, `starts_at` indeks, `ends_at`, `speaker`, `poster_path`, `is_online`, `venue`, `address`, `online_url`, `takes_registration`, `capacity` nullable, `fee_sen` lalai 0, `registration_closes_at`, `series_id` nullable, `published_at`, `cancelled_at` |
 | `registrations` | `number` unik, `event_id`, `contact_id`, `name`, `email`, `phone`, `total_sen`, `status`, `expires_at`, `paid_at`, `attended_at`, `reminded_at`, `staff_note` |
 | `articles` | `title`, `slug` unik, `author`, `category`, `excerpt`, `cover_path`, `body` JSON, `references` JSON, `book_id`, `event_id`, `created_by`, `reviewer_id`, `review_note`, `status`, `published_at` indeks |
-| `contacts` | `name`, `email` indeks, `phone` indeks, `marketing_consent_at`, `unsubscribed_at` |
+| `contacts` | `name` nullable (pelanggan buletin hanya memberi emel), `email` indeks, `phone` indeks, `marketing_consent_at`, `unsubscribed_at` |
+| `newsletters` | `subject`, `preheader`, `body`, `status`, `created_by`, `started_at`, `finished_at`, `paused_until` |
+| `newsletter_deliveries` | `newsletter_id` dan `contact_id` unik bersama, `status`, `attempts`, `attempted_at`, `error` |
 | `tags`, `contact_tag` | `name` |
 | `contact_notes` | `contact_id`, `user_id`, `body` |
 | `enquiries` | `contact_id`, `type`, `message`, `status`, `assigned_to` |
@@ -117,6 +122,18 @@ Semua jumlah wang ialah integer sen dengan akhiran `_sen`. Masa disimpan dan dip
 - HTML dibersihkan oleh `ArticleHtml` semasa **dipaparkan**, dengan senarai tag yang dibenarkan sahaja.
 - Draf, semakan, kemudian lulus. Penulis tidak boleh meluluskan artikel sendiri, kecuali pemilik. Editor perlu menarik balik artikel yang lulus sebelum menyuntingnya.
 - `config/livewire.php` menaikkan `max_nesting_depth` kepada 40. Dengan nilai lalai 10, editor gagal apabila artikel mengandungi senarai.
+
+### Buletin
+
+- Melanggan melalui borang memerlukan pengesahan emel. Tiada apa-apa disimpan dalam `contacts` sebelum itu. Kotak persetujuan di checkout dan pendaftaran tidak memerlukan pengesahan kedua.
+- Pautan sahkan dan berhenti hanya memaparkan butang `POST`, kerana penapis emel membuka pautan sendiri.
+- `Contact::subscribed()` ialah satu-satunya syarat menerima buletin. Berhenti langgan terpakai kepada semua profil dengan emel yang sama.
+- Editor menulis dan menghantar ujian kepada diri sendiri. Pemilik sahaja menghantar kepada pelanggan.
+- `SendNewsletter::start()` membekukan senarai penerima. `newsletter:send` kemudian menghantar maksimum 10 seminit dan `NEWSLETTER_PER_HOUR` sejam, di luar queue supaya resit pembeli didahulukan. Had itu mesti di bawah had emel sejam hosting.
+- Setiap penerima ditanda sebelum emelnya dihantar. Jika proses terputus, ia menjadi `gagal` dan tidak dihantar semula secara automatik.
+- Tiga kegagalan berturut-turut menghentikan penghantaran 30 minit. Setiap alamat dicuba tiga kali, selang sejam.
+- "Dihantar" bermaksud server emel menerimanya. Emel yang melantun kemudian tidak dikesan.
+- `php artisan newsletter:import /home/NAMA/muarailmu-data/newsletter.csv` membawa masuk pelanggan landing page dengan tarikh persetujuan asal. Ia enggan berjalan di staging.
 
 ## 5. Checkout
 
@@ -205,6 +222,7 @@ Disahkan hujung ke hujung di sandbox: selepas bayaran berjaya, pesanan menjadi `
 | Pesanan | Tapis status, cetak slip, isi penjejakan, semak `perlu_semakan` | Pemilik, Pengurus kedai |
 | Program | Jadual, siri, had, eksport peserta, kehadiran | Pemilik, Penyelaras |
 | Artikel | Draf, semakan, jadual terbit | Pemilik, Editor |
+| Buletin | Tulis, pratonton, ujian. Hantar, hentikan dan sambung: Pemilik sahaja | Pemilik, Editor |
 | Contact | Sejarah pembelian dan jumlah program. Tag, nota dan gabung: Fasa 3 | Pemilik, Pengurus kedai, Penyelaras |
 | Pertanyaan (Fasa 3) | Tugas dan status jemputan ceramah | Pemilik, Penyelaras |
 | Pengguna, Tetapan | Peranan, kadar pos | Pemilik |
@@ -222,6 +240,7 @@ Disahkan hujung ke hujung di sandbox: selepas bayaran berjaya, pesanan menjadi `
 | Luputkan pesanan dan pendaftaran (`orders:settle`) | Setiap minit |
 | Semak bayaran tertangguh (`orders:settle --check`) | Setiap 10 minit |
 | Queue emel | Setiap minit |
+| Buletin (`newsletter:send`) | Setiap minit, selepas queue |
 | Peringatan program hari ini dan esok (`events:remind`) | Setiap hari, 9 pagi |
 | Terbit artikel | Tiada kerja: tapis `published_at <= now()` |
 | Backup | Tetapkan dalam cPanel. Belum ada dalam aplikasi |

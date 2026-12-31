@@ -17,4 +17,5 @@
             <div class="mt-10">{{ $articles->links() }}</div>
         @endif
     </div>
+    <x-newsletter />
 </x-layout>

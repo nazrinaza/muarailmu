@@ -15,6 +15,7 @@ use App\Models\AuditLog;
 use App\Models\Book;
 use App\Models\Contact;
 use App\Models\Event;
+use App\Models\Newsletter;
 use App\Models\Order;
 use App\Models\ShippingRate;
 use App\Models\User;
@@ -62,10 +63,10 @@ class AdminTest extends TestCase
     public static function access(): array
     {
         return [
-            [Role::Pemilik, ['books', 'orders', 'contacts', 'shipping-rates', 'users', 'events', 'articles']],
+            [Role::Pemilik, ['books', 'orders', 'contacts', 'shipping-rates', 'users', 'events', 'articles', 'newsletters']],
             [Role::PengurusKedai, ['books', 'orders', 'contacts']],
             [Role::Penyelaras, ['contacts', 'events']],
-            [Role::Editor, ['articles']],
+            [Role::Editor, ['articles', 'newsletters']],
         ];
     }
 
@@ -76,6 +77,8 @@ class AdminTest extends TestCase
         $this->get('/admin')->assertOk();
         $draft = Article::create(['title' => 'D', 'slug' => 'd', 'author' => 'P', 'body' => []]);
 
+        $letter = Newsletter::create(['subject' => 'B', 'body' => '<p>B</p>']);
+
         $urls = [
             'books' => ['/admin/books', '/admin/books/create', "/admin/books/{$this->book->id}/edit"],
             'orders' => ['/admin/orders', '/admin/orders/MI-TEST'],
@@ -83,6 +86,7 @@ class AdminTest extends TestCase
             'shipping-rates' => ['/admin/shipping-rates', '/admin/shipping-rates/'.ShippingRate::first()->id.'/edit'],
             'events' => ['/admin/events', '/admin/events/create', '/admin/events/'.Event::first()->id.'/edit'],
             'articles' => ['/admin/articles', '/admin/articles/create', '/admin/articles/'.$draft->id.'/edit'],
+            'newsletters' => ['/admin/newsletters', '/admin/newsletters/create', "/admin/newsletters/{$letter->id}/edit", "/buletin/pratonton/{$letter->id}"],
             'users' => ['/admin/users', '/admin/users/'.auth()->id().'/edit'],
         ];
 

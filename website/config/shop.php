@@ -10,5 +10,6 @@ return [
     'waitlist_hours' => 24, // masa membayar selepas mendapat tempat daripada senarai menunggu
     'max_quantity' => 10,
     'low_stock' => 5,
+    'newsletter_per_hour' => (int) env('NEWSLETTER_PER_HOUR', 100), // mesti di bawah had emel sejam hosting
     'staging' => ['user' => env('STAGING_USER'), 'password' => env('STAGING_PASSWORD')],
 ];

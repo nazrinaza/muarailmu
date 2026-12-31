@@ -5,6 +5,7 @@ use App\Http\Controllers\BookController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentSimulatorController;
 use App\Http\Controllers\ReceiptController;
@@ -44,6 +45,11 @@ Route::middleware('signed')->group(function (): void {
 
 Route::post('/securepay/callback', [SecurePayController::class, 'callback'])->name('securepay.callback');
 Route::post('/securepay/return', [SecurePayController::class, 'return'])->name('securepay.return');
+
+Route::post('/buletin', [NewsletterController::class, 'store'])->middleware('throttle:5,1')->name('newsletter.store');
+Route::match(['get', 'post'], '/buletin/sahkan', [NewsletterController::class, 'confirm'])->middleware('throttle:20,1')->name('newsletter.confirm');
+Route::match(['get', 'post'], '/buletin/berhenti/{contact}', [NewsletterController::class, 'unsubscribe'])->middleware('signed')->name('newsletter.unsubscribe');
+Route::get('/buletin/pratonton/{newsletter}', [NewsletterController::class, 'preview'])->name('newsletter.preview');
 
 Route::view('/tentang', 'pages.about')->name('about');
 Route::view('/hubungi', 'pages.contact')->name('contact');

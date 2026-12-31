@@ -184,7 +184,7 @@ Letak `@fonts(['literata', 'hanken-grotesk'])` dalam `<head>`, dan tambah `'amir
 3. Program akan datang, 3 kad
 4. Artikel terkini, 3 kad
 5. Tentang Ustaz Johari
-6. Buletin (Fasa 3)
+6. Buletin: medan emel, satu butang, kemudian pengesahan melalui emel. Komponen `x-newsletter` turut berada di halaman artikel
 
 Bahagian tanpa kandungan disembunyikan. Jangan isi dengan data contoh.
 

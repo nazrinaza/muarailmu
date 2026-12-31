@@ -36,7 +36,7 @@ final class RegisterParticipant
             $contact = Contact::match($data['name'], $data['email'], $data['phone']);
 
             if (! empty($data['marketing_consent'])) {
-                $contact->update(['marketing_consent_at' => $contact->marketing_consent_at ?? now()]);
+                $contact->subscribe();
             }
 
             $existing = $event->registrations()

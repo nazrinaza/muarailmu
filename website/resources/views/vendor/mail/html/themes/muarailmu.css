@@ -112,3 +112,6 @@ p, ul, ol { font-size: 16px; font-weight: normal; line-height: 1.6; margin-top: 
 .footer a { color: #7D5F1A; text-decoration: underline; }
 
 .break-all { word-break: break-all; }
+
+blockquote { border-left: 3px solid #C8A241; margin: 24px 0; padding: 2px 0 2px 18px; }
+blockquote p { font-style: italic; margin-bottom: 0; }

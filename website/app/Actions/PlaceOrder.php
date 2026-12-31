@@ -53,7 +53,7 @@ final class PlaceOrder
             $contact = Contact::match($data['buyer_name'], $data['buyer_email'], $data['buyer_phone']);
 
             if (! empty($data['marketing_consent'])) {
-                $contact->update(['marketing_consent_at' => $contact->marketing_consent_at ?? now()]);
+                $contact->subscribe();
             }
 
             $order = Order::create([
