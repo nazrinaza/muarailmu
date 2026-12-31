@@ -15,10 +15,16 @@ final class SecurePayController extends Controller
 {
     public function callback(Request $request, SecurePay $securePay, ConfirmPayment $confirm): Response
     {
-        $payload = $request->post();
+        $payload = self::payload($request);
 
         if (! $securePay->verify($payload)) {
-            Log::warning('SecurePay: checksum tidak sah', ['kunci' => array_keys($payload)]);
+            // Bentuk permintaan sahaja. Nilainya mengandungi butiran pembeli.
+            Log::warning('SecurePay: checksum tidak sah', [
+                'jenis' => $request->headers->get('Content-Type'),
+                'bait' => strlen($request->getContent()),
+                'query' => self::names($request->query()),
+                'kunci' => self::names($payload),
+            ]);
 
             return response('checksum tidak sah', 403);
         }
@@ -47,5 +53,26 @@ final class SecurePayController extends Controller
         }
 
         return redirect($payable->publicUrl(), 303);
+    }
+
+    /**
+     * Callback sebenar pernah sampai tanpa medan borang: JSON tanpa Content-Type dan query string
+     * tidak kelihatan dalam post(). Sumbernya tidak penting, kerana checksum tetap disemak.
+     */
+    private static function payload(Request $request): array
+    {
+        $json = json_decode($request->getContent(), true);
+
+        if (is_array($json)) {
+            return array_map(fn (mixed $value) => is_bool($value) ? ($value ? 'true' : 'false') : $value, $json);
+        }
+
+        return $request->post() ?: $request->query();
+    }
+
+    /** Nama medan yang munasabah sahaja, supaya badan yang salah dibaca tidak masuk ke dalam log. */
+    private static function names(array $fields): array
+    {
+        return array_values(preg_grep('/^\w{1,40}$/', array_map('strval', array_keys($fields))));
     }
 }

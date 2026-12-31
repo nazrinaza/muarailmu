@@ -51,6 +51,7 @@ app/
 | GET, POST | `/checkout` | `checkout.show`, `checkout.store` | CSRF, had 10 seminit |
 | GET | `/pesanan/{order:number}` | `orders.show` | `signed` |
 | GET | `/pesanan/{order:number}/bayar` | `orders.pay` | `signed` |
+| GET | `/pesanan/{order:number}/resit`, `/pendaftaran/{registration:number}/resit` | `orders.receipt`, `registrations.receipt` | `signed`, had 20 seminit. PDF (Dompdf), hanya untuk bayaran yang sah |
 | POST | `/securepay/callback` | `securepay.callback` | Checksum |
 | POST | `/securepay/return` | `securepay.return` | Checksum |
 | GET | `/aktiviti`, `/aktiviti/{event:slug}` | `events.index`, `events.show` | |

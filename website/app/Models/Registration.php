@@ -93,4 +93,19 @@ class Registration extends Model implements Payable
     {
         return URL::signedRoute('registrations.show', $this);
     }
+
+    public function hasReceipt(): bool
+    {
+        return $this->paid_at !== null && $this->total_sen > 0 && $this->status === RegistrationStatus::Disahkan;
+    }
+
+    public function receiptLines(): array
+    {
+        return [["Yuran program: {$this->event->title}", 1, $this->total_sen]];
+    }
+
+    public function receiptUrl(): string
+    {
+        return URL::signedRoute('registrations.receipt', $this);
+    }
 }

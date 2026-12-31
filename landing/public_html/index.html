@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'">
+<title>Muara Ilmu, laman sedang disiapkan</title>
+<meta name="description" content="Laman Muara Ilmu sedang disiapkan: kitab dan buku, program dakwah dan pengisian ilmu. Tinggalkan emel untuk dimaklumkan apabila ia dibuka.">
+<meta name="theme-color" content="#1F374F">
+<link rel="canonical" href="https://muarailmu.com/">
+<meta property="og:title" content="Muara Ilmu">
+<meta property="og:description" content="Laman kami sedang disiapkan. Tinggalkan emel untuk dimaklumkan apabila ia dibuka.">
+<meta property="og:image" content="https://muarailmu.com/aset/kongsi.jpg">
+<meta property="og:url" content="https://muarailmu.com/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ms_MY">
+<link rel="icon" href="aset/ikon.png">
+<link rel="preload" href="aset/literata-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="aset/gaya.css?v=1">
+<script src="aset/laman.js?v=1" defer></script>
+</head>
+<body>
+<main>
+<section class="hero" id="hero">
+    <canvas class="lapis" id="belakang" aria-hidden="true"></canvas>
+    <div class="logo" role="img" aria-label="Muara Ilmu">
+        <img src="aset/bulu.webp" width="1053" height="735" alt="" data-dalam="26" data-skrol="0.16">
+        <img src="aset/nama.webp" width="1053" height="735" alt="" data-dalam="46" data-skrol="0.28">
+    </div>
+    <canvas class="lapis" id="depan" aria-hidden="true"></canvas>
+
+    <div class="isi">
+        <div id="sebelum">
+            <h1>Ilmu sedang mengalir ke sini</h1>
+            <p class="pengantar">Laman Muara Ilmu sedang disiapkan. Tinggalkan emel anda, dan kami akan beritahu apabila ia dibuka.</p>
+        </div>
+        <div id="selepas" role="status"></div>
+
+        <form id="berita" action="langgan.php" method="post">
+            <label for="emel">Emel anda</label>
+            <div class="baris">
+                <input id="emel" name="emel" type="email" autocomplete="email" inputmode="email" maxlength="190" required placeholder="nama@contoh.com" aria-describedby="nota hasil">
+                <button type="submit">Maklumkan saya</button>
+            </div>
+            <p class="perangkap" aria-hidden="true"><label>Biarkan kosong <input name="laman_web" tabindex="-1" autocomplete="off"></label></p>
+            <p class="hasil" id="hasil" role="status"></p>
+            <p class="nota" id="nota">Kami guna emel ini untuk berita Muara Ilmu sahaja.</p>
+        </form>
+
+        <div class="kiraan" id="kiraan" role="timer" aria-label="Kiraan detik ke tahun 2027" hidden>
+            <p>Menuju 1 Januari 2027</p>
+            <dl>
+                <div data-unit="hari"><dd>0</dd><dt>hari</dt></div>
+                <div data-unit="jam"><dd>00</dd><dt>jam</dt></div>
+                <div data-unit="minit"><dd>00</dd><dt>minit</dt></div>
+                <div data-unit="saat"><dd>00</dd><dt>saat</dt></div>
+            </dl>
+        </div>
+    </div>
+</section>
+
+<section class="akan-datang">
+    <h2>Yang sedang kami sediakan</h2>
+    <dl>
+        <div><dt>Kitab dan buku</dt><dd>Pilih, bayar dalam talian, dan terima di rumah.</dd></div>
+        <div><dt>Program dakwah</dt><dd>Jadual kuliah dan kelas, dengan pendaftaran terus di laman.</dd></div>
+        <div><dt>Pengisian ilmu</dt><dd>Artikel untuk dibaca bila-bila masa, di telefon atau komputer.</dd></div>
+    </dl>
+    <p><a href="#berita">Maklumkan saya apabila laman dibuka</a></p>
+</section>
+</main>
+<footer>
+    <p>Muara Ilmu Enterprise, No. SSM 202303194161 (JM0988962-D)</p>
+</footer>
+</body>
+</html>

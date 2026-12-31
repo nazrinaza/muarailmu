@@ -287,6 +287,41 @@ class ShopTest extends TestCase
         app(AdvanceOrder::class)->process($order);
     }
 
+    public function test_emails_carry_the_logo_and_brand_in_malay(): void
+    {
+        $mail = new OrderPaid($this->order());
+        $html = $mail->render();
+        $this->assertStringContainsString(asset('images/logo-emel.png'), $html);
+        $this->assertFileExists(public_path('images/logo-emel.png'));
+        $this->assertStringContainsString('#1F374F', $html);
+        $this->assertStringContainsString(config('shop.legal_name'), $html);
+        $mail->assertSeeInText(config('shop.legal_name'));
+        $mail->assertDontSeeInHtml('All rights reserved');
+        $mail->assertDontSeeInText('All rights reserved');
+    }
+
+    public function test_receipt_pdf_is_only_for_confirmed_payments(): void
+    {
+        $order = $this->order();
+        $this->get($order->receiptUrl())->assertNotFound();
+        $this->notify($order);
+        $order = $order->fresh();
+
+        $this->assertSame($order->total_sen, array_sum(array_column($order->receiptLines(), 2)));
+        $response = $this->get($order->receiptUrl())->assertOk()->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('Content-Disposition', "attachment; filename=\"Resit-{$order->number}.pdf\"");
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+        $this->get(route('orders.receipt', $order))->assertForbidden();
+        $this->get($order->publicUrl())->assertSee('Muat turun resit');
+        $this->assertStringContainsString('Muat turun resit', (new OrderPaid($order))->render());
+
+        foreach ([OrderStatus::PerluSemakan, OrderStatus::Dipulangkan] as $status) {
+            $order->update(['status' => $status]);
+            $this->get($order->receiptUrl())->assertNotFound();
+            $this->get($order->publicUrl())->assertDontSee('Muat turun resit');
+        }
+    }
+
     public function test_emails_render(): void
     {
         $order = $this->order();

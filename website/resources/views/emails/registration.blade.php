@@ -3,7 +3,9 @@
     $event = $registration->event;
     $status = $registration->status;
 @endphp
-<x-mail::message>
+<x-mail::message :preheader="$event->cancelled_at ? 'Program ini dibatalkan.' : $event->when()">
+<span class="status status-{{ $event->cancelled_at ? 'danger' : $status->getColor() }}">{{ $event->cancelled_at ? 'Program dibatalkan' : $status->getLabel() }}</span>
+
 # {{ $event->title }}
 
 Assalamualaikum {{ $registration->name }},
@@ -27,22 +29,27 @@ Pendaftaran anda sudah dibatalkan. Tempat anda dilepaskan.
 @endif
 
 @unless ($event->cancelled_at)
+<x-mail::panel>
 **Masa:** {{ $event->when() }}<br>
 **Tempat:** {{ $event->place() }}
 @if ($status === S::Disahkan && $event->is_online)
 <br>**Pautan:** {{ $event->online_url ?: 'akan dihantar sebelum program' }}
 @endif
+
+</x-mail::panel>
 @endunless
 
 <x-mail::button :url="$registration->publicUrl()">
 {{ $status === S::MenungguBayaran && ! $event->cancelled_at ? 'Bayar sekarang' : 'Lihat pendaftaran' }}
 </x-mail::button>
 
-@if ($registration->canCancel())
+@if (! $event->cancelled_at && $registration->hasReceipt())
+[Muat turun resit (PDF)]({{ $registration->receiptUrl() }})
+
+@endif
+@if (! $event->cancelled_at && $registration->canCancel())
 Jika anda tidak dapat hadir, sila batalkan melalui butang di atas sebelum {{ $registration->cancelDeadline()->translatedFormat('l, j F, g.i A') }}, supaya orang lain boleh mengambil tempat anda.
 @endif
 
 Nombor pendaftaran: {{ $registration->number }}
-
-{{ config('shop.legal_name') }}<br>No. SSM {{ config('shop.registration') }}
 </x-mail::message>

@@ -21,7 +21,8 @@
             @if ($pending)
                 <x-button :href="request()->fullUrl()">Semak lagi</x-button>
                 @if ($order->canBePaid())<x-button :href="URL::signedRoute('orders.pay', $order)" variant="outline">Belum bayar? Bayar sekarang</x-button>@endif
-            @elseif (in_array($order->status, S::paid(), true))
+            @elseif ($order->hasReceipt())
+                <x-button :href="$order->receiptUrl()">Muat turun resit (PDF)</x-button>
                 <x-button variant="outline" data-print>Cetak resit</x-button>
             @elseif ($order->status === S::Luput)
                 <x-button :href="route('books.index')">Lihat kitab</x-button>

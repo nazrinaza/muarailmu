@@ -76,6 +76,24 @@ class Order extends Model implements Payable
         return URL::signedRoute('orders.show', $this);
     }
 
+    public function hasReceipt(): bool
+    {
+        return $this->paid_at !== null && in_array($this->status, OrderStatus::paid(), true);
+    }
+
+    public function receiptLines(): array
+    {
+        return [
+            ...$this->items->map(fn (OrderItem $item) => [$item->title, $item->quantity, $item->unit_price_sen * $item->quantity])->all(),
+            ...($this->shipping_sen ? [['Pos', null, $this->shipping_sen]] : []),
+        ];
+    }
+
+    public function receiptUrl(): string
+    {
+        return URL::signedRoute('orders.receipt', $this);
+    }
+
     public static function newNumber(): string
     {
         return ReferenceNumber::make('MI');

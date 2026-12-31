@@ -24,6 +24,7 @@ npm run build
 # Senarai yang dibenarkan: fail baharu di akar projek tidak masuk secara tidak sengaja.
 cp -R app artisan bootstrap composer.json composer.lock config database lang public resources routes "$kerja/$nama/"
 cp .env.staging.example .env.example "$kerja/$nama/"
+mkdir "$kerja/$nama/bin" && cp bin/cpanel.sh "$kerja/$nama/bin/"
 
 cd "$kerja/$nama"
 rm -rf public/storage public/hot

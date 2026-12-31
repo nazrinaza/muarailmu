@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Console\Commands\InstallApp;
 use App\Enums\Region;
 use App\Enums\Role;
 use App\Models\Article;
@@ -30,13 +31,25 @@ class DemoSeeder extends Seeder
             ShippingRate::firstOrCreate(['region' => $region, 'max_weight_g' => $weight], ['price_sen' => $price]);
         }
 
-        // Kata laluan demo tertulis dalam kod, jadi ia tidak boleh wujud di alamat awam.
-        foreach (app()->environment('staging') ? [] : Role::cases() as $role) {
-            User::firstOrCreate(['email' => "{$role->value}@muarailmu.test"], ['name' => $role->getLabel(), 'password' => self::PASSWORD, 'role' => $role]);
-        }
-
+        $this->staff();
         $this->events();
         $this->article();
+    }
+
+    /** Kata laluan demo tertulis dalam kod, jadi ia tidak boleh wujud di alamat awam walaupun APP_ENV tersilap. */
+    private function staff(): void
+    {
+        $emails = array_map(fn (Role $role) => "{$role->value}@muarailmu.test", Role::cases());
+
+        if (app()->environment('staging') || ! InstallApp::isLocalAddress()) {
+            User::whereIn('email', $emails)->delete();
+
+            return;
+        }
+
+        foreach (Role::cases() as $i => $role) {
+            User::firstOrCreate(['email' => $emails[$i]], ['name' => $role->getLabel(), 'password' => self::PASSWORD, 'role' => $role]);
+        }
     }
 
     private function events(): void

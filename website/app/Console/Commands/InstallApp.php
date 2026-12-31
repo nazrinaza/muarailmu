@@ -67,6 +67,7 @@ final class InstallApp extends Command
             ['Folder storage boleh ditulis', is_writable(storage_path('logs')) && is_writable(base_path('bootstrap/cache')), 'Tetapkan kebenaran folder kepada 755.', true],
             ['Pautan storage', file_exists(public_path('storage')) || function_exists('symlink'), 'Minta hosting membenarkan symlink.', true],
             ['Pangkalan data', $this->connects(), 'Semak DB_DATABASE, DB_USERNAME dan DB_PASSWORD.', true],
+            ['APP_ENV sepadan dengan alamat', $live || self::isLocalAddress(), 'Tetapkan APP_ENV=staging. Jangan guna .env dari komputer pembangunan.', true],
             ['APP_DEBUG dimatikan', ! $live || ! config('app.debug'), 'Tetapkan APP_DEBUG=false.', true],
             ['APP_URL menggunakan https', ! $live || Str::startsWith((string) config('app.url'), 'https://'), 'Tetapkan APP_URL kepada alamat penuh laman ini.', true],
             ['Kata laluan staging', ! app()->environment('staging') || (filled(config('shop.staging.user')) && strlen((string) config('shop.staging.password')) >= 10), 'Isi STAGING_USER dan STAGING_PASSWORD (minimum 10 aksara).', true],
@@ -88,6 +89,13 @@ final class InstallApp extends Command
         }
 
         return $ok;
+    }
+
+    public static function isLocalAddress(): bool
+    {
+        $host = (string) parse_url((string) config('app.url'), PHP_URL_HOST);
+
+        return in_array($host, ['localhost', '127.0.0.1'], true) || Str::endsWith($host, ['.localhost', '.test']);
     }
 
     private function connects(): bool

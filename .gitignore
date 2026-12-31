@@ -13,3 +13,6 @@
 *.log
 .DS_Store
 /.claude/settings.local.json
+
+# Emel pelanggan newsletter. Jangan sekali-kali commit.
+muarailmu-data/

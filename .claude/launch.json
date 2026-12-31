@@ -1,1 +1,26 @@
-{"version":"0.0.1","configurations":[{"name":"muara-ilmu","runtimeExecutable":"php","runtimeArgs":["website/artisan","serve","--port=8000"],"port":8000}]}
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "muara-ilmu",
+      "runtimeExecutable": "php",
+      "runtimeArgs": [
+        "website/artisan",
+        "serve",
+        "--port=8000"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "landing",
+      "runtimeExecutable": "php",
+      "runtimeArgs": [
+        "-S",
+        "localhost:8010",
+        "-t",
+        "landing/public_html"
+      ],
+      "port": 8010
+    }
+  ]
+}

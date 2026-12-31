@@ -23,5 +23,13 @@ interface Payable
 
     public function publicUrl(): string;
 
+    /** Bayaran sah dan belum dipulangkan atau disemak. */
+    public function hasReceipt(): bool;
+
+    /** @return list<array{string, int|null, int}> Perkara, kuantiti, jumlah dalam sen. Jumlahnya sama dengan total_sen. */
+    public function receiptLines(): array;
+
+    public function receiptUrl(): string;
+
     public function payments(): MorphMany;
 }

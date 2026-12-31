@@ -1,4 +1,6 @@
-<x-mail::message>
+<x-mail::message :preheader="'Pesanan '.$order->number.' sedang disediakan.'">
+<span class="status status-success">Bayaran diterima</span>
+
 # Terima kasih, {{ $order->buyer_name }}
 
 Bayaran untuk pesanan **{{ $order->number }}** sudah diterima. Kami sedang menyediakan kitab anda.
@@ -17,5 +19,7 @@ Bayaran untuk pesanan **{{ $order->number }}** sudah diterima. Kami sedang menye
 Lihat pesanan
 </x-mail::button>
 
-{{ config('shop.legal_name') }}<br>No. SSM {{ config('shop.registration') }}
+@if ($order->hasReceipt())
+[Muat turun resit (PDF)]({{ $order->receiptUrl() }})
+@endif
 </x-mail::message>

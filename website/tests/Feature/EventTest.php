@@ -283,9 +283,24 @@ class EventTest extends TestCase
                 $mail = new RegistrationUpdate($registration);
                 $this->assertNotEmpty($mail->envelope()->subject);
                 $this->assertSame($status === S::Disahkan && ! $cancelled, str_contains($mail->render(), 'meet.example.com'), $status->value);
+                $cancelled ? $mail->assertDontSeeInHtml('sila batalkan') : null;
                 $status === S::Disahkan ?: $page->assertDontSee('meet.example.com');
             }
         }
+    }
+
+    public function test_paid_registration_has_a_receipt_but_a_free_one_does_not(): void
+    {
+        $this->register($this->event(['fee_sen' => 2000, 'slug' => 'berbayar']), 'a@example.com');
+        $paid = $this->latest();
+        $this->get($paid->receiptUrl())->assertNotFound();
+        $this->get($paid->publicUrl())->assertSee('Bayaran belum diterima')->assertSee(route('registrations.pay', $paid, false));
+        $paid->update(['status' => S::Disahkan, 'paid_at' => now()]);
+        $this->assertStringStartsWith('%PDF', $this->get($paid->receiptUrl())->assertOk()->getContent());
+        $this->get($paid->publicUrl())->assertSee('Muat turun resit');
+
+        $paid->update(['total_sen' => 0, 'paid_at' => null]);
+        $this->get($paid->receiptUrl())->assertNotFound();
     }
 
     public function test_weekly_series_can_be_extended_without_duplicates(): void

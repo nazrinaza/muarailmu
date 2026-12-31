@@ -6,7 +6,7 @@
         S::Disahkan => $event->ends_at->isPast()
             ? ['Program sudah tamat', 'Terima kasih kerana mendaftar.']
             : ['Pendaftaran anda disahkan', "Butiran ini juga dihantar ke {$registration->email}."],
-        S::MenungguBayaran => ['Tempat anda ditahan sementara', 'Selesaikan bayaran sebelum '.$registration->expires_at->translatedFormat('l, j F, g.i A').'. Jika anda sudah membayar, pengesahan mengambil masa beberapa saat. Jangan bayar sekali lagi sebelum menyemak akaun bank anda.'],
+        S::MenungguBayaran => ['Bayaran belum diterima', 'Tempat anda ditahan sehingga '.$registration->expires_at->translatedFormat('l, j F, g.i A').'. Tekan butang bayar di bawah untuk menyelesaikan pendaftaran. Jika anda baru sahaja membayar, tunggu sebentar kerana halaman ini menyemak sendiri. Jangan bayar sekali lagi jika wang sudah ditolak daripada akaun bank anda.'],
         S::SenaraiMenunggu => ['Anda dalam senarai menunggu', 'Kami akan menghantar emel jika ada tempat kosong.'],
         S::PerluSemakan => $event->cancelled_at
             ? ['Program dibatalkan', 'Yuran anda akan dipulangkan. Kami akan menghubungi anda.']
@@ -39,6 +39,7 @@
         </section>
 
         <div class="no-print mt-8 flex flex-wrap items-center gap-3">
+            @if ($registration->hasReceipt())<x-button :href="$registration->receiptUrl()">Muat turun resit (PDF)</x-button>@endif
             @if ($registration->canCancel())
                 <form method="POST" action="{{ URL::signedRoute('registrations.cancel', $registration) }}" data-confirm="Batalkan pendaftaran ini? Tempat anda akan diberi kepada orang lain.">@csrf<x-button type="submit" variant="outline">Batalkan pendaftaran</x-button></form>
                 <p class="text-sm text-muted">Boleh dibatalkan sehingga {{ $registration->cancelDeadline()->translatedFormat('l, j F, g.i A') }}.</p>

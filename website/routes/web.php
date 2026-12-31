@@ -7,6 +7,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentSimulatorController;
+use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\SecurePayController;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +35,8 @@ Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('thro
 Route::middleware('signed')->group(function (): void {
     Route::get('/pesanan/{order}', [CheckoutController::class, 'order'])->name('orders.show');
     Route::get('/pesanan/{order}/bayar', [PaymentController::class, 'order'])->name('orders.pay');
+    Route::get('/pesanan/{order}/resit', [ReceiptController::class, 'order'])->middleware('throttle:20,1')->name('orders.receipt');
+    Route::get('/pendaftaran/{registration}/resit', [ReceiptController::class, 'registration'])->middleware('throttle:20,1')->name('registrations.receipt');
     Route::get('/pendaftaran/{registration}', [RegistrationController::class, 'show'])->name('registrations.show');
     Route::get('/pendaftaran/{registration}/bayar', [PaymentController::class, 'registration'])->name('registrations.pay');
     Route::post('/pendaftaran/{registration}/batal', [RegistrationController::class, 'cancel'])->name('registrations.cancel');
