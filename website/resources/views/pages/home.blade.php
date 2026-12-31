@@ -1,17 +1,18 @@
 <x-layout>
-    <section class="on-brand overflow-hidden bg-brand text-white">
-        <div class="wrap grid items-end gap-10 pt-12 lg:grid-cols-[3fr_2fr] lg:pt-16">
-            <div class="self-center pb-4 lg:pb-16">
-                <h1 class="text-heading-on-brand" style="font-size: var(--t-display); line-height: 1.12">Menyuburkan Ilmu, Menjernihkan Hati</h1>
+    <section class="pelita on-brand relative -mt-px overflow-hidden bg-brand text-white">
+        <img src="{{ asset('images/pelita.webp') }}" width="1199" height="1312" alt="Ilustrasi seorang penulis bertengkolok menulis dengan pena bulu di bawah cahaya pelita" fetchpriority="high" class="hero-pelita block aspect-[1199/1312] w-full object-cover sm:ml-auto sm:h-[32rem] sm:w-auto lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:max-w-[56%] min-[1520px]:right-[calc(50%-760px)]">
+        <div class="wrap relative -mt-8 pb-14 lg:mt-0 lg:flex lg:min-h-[38rem] lg:items-center lg:py-16">
+            <div class="lg:max-w-[36rem]">
+                <h1 class="text-heading-on-brand" style="font-size: clamp(2.125rem, 1.5rem + 2.2vw, 3.25rem); line-height: 1.12">Menyuburkan Ilmu, <br>Menjernihkan Hati</h1>
                 <p class="mt-6 max-w-xl text-lg">Kitab tasawuf dan akhlak karya Ustaz Johari Mohd Som al-Muari, berlandaskan al-Quran, al-Sunnah dan khazanah ulama muktabar.</p>
                 <div class="mt-8 flex flex-wrap gap-3">
                     <x-button :href="route('books.index')">Terokai kitab</x-button>
                     <x-button :href="route($events->isNotEmpty() ? 'events.index' : 'about')" variant="on-brand">{{ $events->isNotEmpty() ? 'Lihat aktiviti' : 'Kenali Ustaz Johari' }}</x-button>
                 </div>
             </div>
-            <img src="{{ asset('images/ustaz-johari.webp') }}" width="720" height="900" alt="Ustaz Johari Mohd Som al-Muari" fetchpriority="high" class="mx-auto block aspect-[4/5] w-64 rounded-t-full object-cover sm:w-80 lg:w-full lg:max-w-sm">
         </div>
     </section>
+    <div class="garis-pelita"></div>
 
     @if ($books->isNotEmpty())
         <section class="wrap py-16 lg:py-24">

@@ -9,6 +9,10 @@
   --mi-malam: #12243A;
   --mi-emas-tua: #7D5F1A;
   --mi-kertas: #FAF6EE;
+  --mi-arang: #0F0703;    /* Cahaya Pelita: header dan hero sahaja */
+  --mi-kayu: #2B1506;
+  --mi-tembaga: #914911;
+  --mi-pelita: #E9A23B;
   --mi-putih: #FFFFFF;
   --mi-dakwat: #1C2733;
   --mi-kelabu: #56616E;
@@ -55,6 +59,16 @@
   --r-card: 12px;
   --w-page: 1200px;
   --w-article: 68ch;
+}
+
+/* Cahaya Pelita: header dan hero menukar peranan warna, komponen di dalamnya tidak berubah */
+.pelita {
+  --c-surface-brand: var(--mi-arang);
+  --c-surface-deep: var(--mi-kayu);
+  --c-heading-on-brand: var(--mi-cahaya);
+  --c-action: var(--mi-pelita);
+  --c-action-hover: #F4B65C;
+  --c-on-action: var(--mi-arang);
 }
 
 [lang="ar"] {

@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ? "$title | Muara Ilmu" : 'Muara Ilmu | Menyuburkan Ilmu, Menjernihkan Hati' }}</title>
     <meta name="description" content="{{ $description }}">
-    <meta name="theme-color" content="#1F374F">
+    <meta name="theme-color" content="#0F0703">
     @if ($noindex)
         <meta name="robots" content="noindex">
     @else
@@ -34,11 +34,11 @@
     $count = app(\App\Services\Cart::class)->count();
 @endphp
 @if (app()->environment('staging'))<p class="no-print bg-action p-2 text-center text-sm font-semibold text-on-action">Laman ujian. Pesanan dan bayaran di sini tidak benar.</p>@endif
-<header class="on-brand no-print bg-brand text-white">
+<header class="pelita on-brand no-print bg-brand text-white">
     <div class="wrap flex min-h-20 items-center gap-6">
         <button type="button" data-menu-toggle aria-expanded="false" aria-controls="menu" class="min-h-11 min-w-11 font-semibold lg:hidden">Menu</button>
         <a href="{{ route('home') }}" class="mx-auto lg:mx-0">
-            <img src="{{ asset('images/logo.webp') }}" srcset="{{ asset('images/logo-2x.webp') }} 2x" width="100" height="68" alt="Muara Ilmu, laman utama">
+            <img src="{{ asset('images/logo-lutsinar.webp') }}" width="100" height="68" alt="Muara Ilmu, laman utama">
         </a>
         <nav aria-label="Utama" class="hidden flex-1 gap-6 lg:flex xl:gap-8">
             @foreach ($links as $route => $label)

@@ -40,6 +40,9 @@
 
 @layer components {
     .wrap { @apply mx-auto w-full px-5 sm:px-8; max-width: var(--w-page); }
+    .garis-pelita { height: 4px; background: linear-gradient(90deg, var(--mi-tembaga), var(--mi-pelita) 60%, var(--mi-tembaga)); }
+    /* Tepi gambar sudah dilarutkan ke warna Arang; topeng ini hanya untuk skrin yang lebih lebar daripada gambar */
+    @media (min-width: 1520px) { .hero-pelita { mask-image: linear-gradient(270deg, transparent, #000 14%); } }
     .prose-shop { max-width: var(--w-article); }
     .prose-shop h2 { @apply mt-10 mb-3 text-2xl; }
     .prose-shop p, .prose-shop ul { @apply mb-4; }
