@@ -21,6 +21,6 @@ final class Ringgit
 
     public static function format(?int $sen): string
     {
-        return $sen === null ? 'Belum ada' : 'RM'.SecurePay::toRinggit($sen);
+        return $sen === null ? 'Belum ada' : 'RM'.number_format($sen / 100, 2);
     }
 }

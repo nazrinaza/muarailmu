@@ -10,6 +10,8 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class ProgramStats extends StatsOverviewWidget
 {
+    protected static ?int $sort = 5;
+
     protected static bool $isLazy = false;
 
     public static function canView(): bool
@@ -20,12 +22,12 @@ class ProgramStats extends StatsOverviewWidget
     protected function getStats(): array
     {
         $next = Event::published()->upcoming()->whereNull('cancelled_at')->withSeats()->first();
-        $review = Registration::where('status', RegistrationStatus::PerluSemakan)->count();
+        $month = Registration::where('status', RegistrationStatus::Disahkan)->where('created_at', '>=', now()->startOfMonth())->count();
 
         return [
             Stat::make('Program terdekat', $next ? $next->starts_at->translatedFormat('j M, g.i A') : 'Tiada')->description($next?->title),
-            Stat::make('Peserta program terdekat', $next ? $next->seats_taken.($next->capacity ? " / {$next->capacity}" : '') : '0'),
-            Stat::make('Pendaftaran perlu semakan', $review)->color($review ? 'warning' : 'gray')->description($review ? 'Bayaran perlu disahkan atau dipulangkan' : 'Tiada'),
+            Stat::make('Peserta program terdekat', $next ? $next->seats_taken.($next->capacity ? " / {$next->capacity}" : '') : '0')->description('Termasuk yang belum selesai bayar'),
+            Stat::make('Pendaftaran bulan ini', $month)->description('Disahkan'),
         ];
     }
 }

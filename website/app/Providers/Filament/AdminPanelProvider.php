@@ -2,16 +2,18 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Dashboard;
 use App\Filament\Support\InitialAvatar;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -40,7 +42,11 @@ class AdminPanelProvider extends PanelProvider
                 isRequired: ! app()->environment('local', 'testing'),
             )
             ->brandName('Muara Ilmu')
-            ->favicon(asset('favicon.png'))
+            ->brandLogo(fn () => view('filament.brand'))
+            ->renderHook(PanelsRenderHook::SIMPLE_LAYOUT_START, fn () => view('filament.login-logo'))
+            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->font('Hanken Grotesk', provider: LocalFontProvider::class)
+            ->favicon(asset('favicon.svg'))
             ->colors(['primary' => self::MUARA, 'warning' => Color::hex('#C8A241')])
             ->darkMode(false)
             ->defaultAvatarProvider(InitialAvatar::class)

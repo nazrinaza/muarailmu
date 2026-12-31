@@ -18,8 +18,8 @@ zip="$destinasi/$nama-$(date +%Y%m%d-%H%M).zip"
 mkdir -p "$destinasi" "$kerja/$nama"
 
 cd "$akar"
-php artisan test
 npm run build
+php artisan test
 
 # Senarai yang dibenarkan: fail baharu di akar projek tidak masuk secara tidak sengaja.
 cp -R app artisan bootstrap composer.json composer.lock config database lang public resources routes "$kerja/$nama/"

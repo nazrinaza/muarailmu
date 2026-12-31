@@ -8,6 +8,8 @@ use App\Filament\Resources\Books\Pages\CreateBook;
 use App\Filament\Resources\Books\Pages\EditBook;
 use App\Filament\Resources\Orders\Pages\ViewOrder;
 use App\Filament\Resources\Users\Pages\EditUser;
+use App\Filament\Widgets\EventSeats;
+use App\Filament\Widgets\SalesChart;
 use App\Models\Article;
 use App\Models\AuditLog;
 use App\Models\Book;
@@ -89,6 +91,76 @@ class AdminTest extends TestCase
                 $this->assertSame(in_array($area, $allowed) ? 200 : 403, $this->get($url)->status(), "{$role->value} {$url}");
             }
         }
+    }
+
+    public static function dashboards(): array
+    {
+        $shop = ['Jualan bulan ini', 'Jualan kitab', 'Kitab paling laris', 'Pesanan terkini', 'pesanan perlu dihantar'];
+        $events = ['Program terdekat', 'Tempat program akan datang'];
+
+        return [
+            [Role::Pemilik, [...$shop, ...$events], ['Sudah terbit']],
+            [Role::PengurusKedai, $shop, [...$events, 'Sudah terbit']],
+            [Role::Penyelaras, $events, [...$shop, 'Sudah terbit']],
+            [Role::Editor, ['Sudah terbit', 'Tiada apa yang tertangguh'], [...$shop, ...$events]],
+        ];
+    }
+
+    #[DataProvider('dashboards')]
+    public function test_dashboard_only_shows_what_the_role_manages(Role $role, array $see, array $hide): void
+    {
+        $this->as($role);
+        $page = $this->get('/admin')->assertOk()->assertSee('Assalamualaikum');
+        array_map($page->assertSee(...), $see);
+        array_map($page->assertDontSee(...), $hide);
+    }
+
+    public function test_sales_chart_counts_paid_orders_and_keeps_empty_days(): void
+    {
+        $this->travelTo('2027-03-31 10:00');
+        $this->as(Role::Pemilik);
+        $this->order->update(['paid_at' => now()->setTime(0, 5)]);
+        foreach ([['luput', null], ['dibayar', now()->subDays(6)], ['selesai', now()->subDays(7)], ['dipulangkan', now()]] as $i => [$status, $paid]) {
+            $this->order->replicate()->fill(['number' => "MI-{$i}", 'status' => $status, 'paid_at' => $paid])->save();
+        }
+
+        $chart = Livewire::test(SalesChart::class)->set('filter', '7')->instance();
+        $this->assertSame([4300, 0, 0, 0, 0, 0, 4300], array_values($chart->series()));
+
+        $year = Livewire::test(SalesChart::class)->set('filter', 'tahun')->instance()->series();
+        $this->assertCount(12, $year);
+        $this->assertSame(12900, end($year));
+
+        // Nilai penapis yang diubah dalam pelayar tidak boleh meminta tempoh lain.
+        $this->assertCount(30, Livewire::test(SalesChart::class)->set('filter', '99999')->instance()->series());
+    }
+
+    public function test_payment_review_link_leads_to_the_affected_programs(): void
+    {
+        $this->as(Role::Penyelaras);
+        $register = fn (Event $event) => $event->registrations()->create(['number' => 'MP-'.$event->id, 'contact_id' => $this->order->contact_id, 'name' => 'Ali', 'email' => 'a@example.com', 'phone' => '+60123456789', 'status' => 'perlu_semakan']);
+        [$past, $other] = Event::take(2)->get();
+        $past->update(['title' => 'Program sudah tamat', 'starts_at' => now()->subDays(2), 'ends_at' => now()->subDay()]);
+
+        $register($past);
+        $this->get('/admin')->assertSee("/admin/events/{$past->id}/edit");
+
+        $register($other);
+        $this->get('/admin/events')->assertDontSee('Program sudah tamat');
+        $this->assertSame(1, preg_match('#href="([^"]*/admin/events\?filters[^"]*)"#', $this->get('/admin')->content(), $link));
+        $this->get(html_entity_decode($link[1]))->assertSee('Program sudah tamat');
+    }
+
+    public function test_seat_bars_show_confirmed_and_pending_places(): void
+    {
+        $this->as(Role::Penyelaras);
+        $event = Event::where('slug', 'contoh-kelas-berbayar')->first();
+        foreach (['disahkan', 'disahkan', 'menunggu_bayaran', 'senarai_menunggu', 'dibatalkan'] as $i => $status) {
+            $contact = Contact::match("P{$i}", "p{$i}@example.com", "+6012345670{$i}");
+            $event->registrations()->create(['number' => "MP-{$i}", 'contact_id' => $contact->id, 'name' => "P{$i}", 'email' => "p{$i}@example.com", 'phone' => '+60123456700', 'status' => $status]);
+        }
+
+        Livewire::test(EventSeats::class)->assertSee('3 / 30')->assertSee('1 belum selesai bayar')->assertSee('1 dalam senarai menunggu')->assertSee('tiada had tempat');
     }
 
     public function test_guests_must_log_in(): void
