@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="ms"><meta charset="utf-8"><title>Gambar kongsi 1200 x 630</title>
+<style>
+@font-face{font-family:Literata;src:url(../public_html/aset/literata-500.woff2)}
+@font-face{font-family:Hanken;src:url(../public_html/aset/hanken-600.woff2)}
+*{margin:0;box-sizing:border-box}
+body{width:1200px;height:630px;overflow:hidden;position:relative;background:#1F374F;font-family:Hanken}
+canvas{position:absolute;inset:0;width:1200px;height:630px}
+.logo{position:absolute;left:50%;top:14px;width:576px;height:402px;transform:translateX(-50%)}
+.logo img{position:absolute;inset:0;width:100%;height:100%}
+.teks{position:absolute;left:0;right:0;bottom:38px;text-align:center}
+h1{font:500 42px/1.22 Literata;color:#F7E7B6}
+p{margin-top:12px;font-size:25px;color:#fff}
+</style>
+<canvas id="b" width="2400" height="1260"></canvas>
+<div class="logo"><img src="../public_html/aset/bulu.webp"><img src="../public_html/aset/nama.webp"></div>
+<canvas id="d" width="2400" height="1260"></canvas>
+<div class="teks"><h1>Kitab, program dakwah<br>dan pengisian ilmu</h1><p>muarailmu.com</p></div>
+<script>
+let s=20270101; const R=()=>{s=(s*16807)%2147483647;return s/2147483647}, r=(a,b)=>a+R()*(b-a);
+const W=['#E9D7AF','#F7E7B6','#DCC48E','#C8A241'];
+function bulu(c,x,y,h,sudut,alfa,kabur,lengkung,pusing=1){
+  const k=document.createElement('canvas');k.width=800;k.height=1840;const g=k.getContext('2d');g.scale(4,4);g.lineCap='round';
+  const t2=t=>[100+lengkung*Math.sin(t*Math.PI*.55)-lengkung*.4,445-425*t];
+  for(const q of [-1,1]){let bl=0;for(let i=0;i<620;i++){const t=.16+i/620*.84;if(R()<.011)bl=r(6,17);bl*=.965;const w=(q<0?50:64)*Math.pow(Math.sin(Math.PI*Math.pow((t-.12)/.9,.72)),.7)||0;const [a,b]=t2(t),l=w*r(.95,1.02)-bl;if(l<=1)continue;g.beginPath();g.moveTo(a,b);g.quadraticCurveTo(a+q*l*.55,b-l*.2,a+q*l,b-l*.85+bl);g.strokeStyle=W[Math.floor(R()*4)];g.globalAlpha=r(.45,.8);g.lineWidth=.9;g.stroke()}}
+  g.globalAlpha=1;g.strokeStyle='#8C6D2C';g.lineWidth=1.8;g.beginPath();for(let t=0;t<=1.001;t+=.05)g.lineTo(...t2(t));g.stroke();
+  c.save();c.scale(2,2);c.translate(x,y);c.rotate(sudut*Math.PI/180);c.scale(pusing,1);c.globalAlpha=alfa;c.filter=`blur(${kabur*2}px)`;c.drawImage(k,-h*200/460/2,-h/2,h*200/460,h);c.restore();
+}
+const B=b.getContext('2d'),D=d.getContext('2d');
+bulu(B,120,150,250,38,.62,.6,34);bulu(B,1085,430,290,-28,.6,.5,-26,.9);
+bulu(B,1010,95,150,64,.42,1.4,20,.8);bulu(B,205,455,170,-52,.44,1.2,26,.75);
+bulu(B,330,70,84,110,.3,2,30,.6);bulu(B,885,300,70,20,.0,2,30);bulu(B,40,330,96,12,.28,2.4,24,.6);bulu(B,1160,235,90,150,.28,2.4,24,.7);bulu(B,820,40,64,-70,.26,2.2,24,.6);
+bulu(D,-10,610,520,62,.26,9,30);bulu(D,1215,20,480,-140,.22,10,30);
+</script></html>

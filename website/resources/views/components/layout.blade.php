@@ -13,9 +13,11 @@
         <link rel="canonical" href="{{ url()->current() }}">
         <meta property="og:title" content="{{ $title ?? 'Muara Ilmu' }}">
         <meta property="og:description" content="{{ $description }}">
-        <meta property="og:image" content="{{ $image ?? asset('images/logo-2x.webp') }}">
+        <meta property="og:image" content="{{ $image ?? asset('images/kongsi.jpg') }}">
     @endif
-    <link rel="icon" href="{{ asset('favicon.png') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     @if ($arabic)
         @fonts(['literata', 'hanken-grotesk', 'amiri'])
     @else
